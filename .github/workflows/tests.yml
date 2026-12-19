@@ -72,6 +72,9 @@ jobs:
             cp -a build/allure-results/. ci-artifacts/allure/api/
           fi
 
+      - name: Clear API Gradle outputs before UI suite
+        run: rm -rf build/reports/tests/test build/allure-results
+
       - name: Run UI tests (automationintesting.online)
         id: ui_tests
         continue-on-error: true
@@ -86,13 +89,17 @@ jobs:
           -Dheadless=${{ github.event.inputs.headless || 'true' }}
 
       - name: Archive UI reports
-        if: always()
+        if: always() && steps.ui_tests.outcome != 'skipped'
         run: |
           mkdir -p ci-artifacts/reports/ui ci-artifacts/allure/ui
-          if [ -d build/reports/tests/test ]; then
-            cp -a build/reports/tests/test/. ci-artifacts/reports/ui/
+          if [ "${{ steps.ui_tests.outcome }}" = "success" ] || [ -f build/reports/tests/test/index.html ]; then
+            if [ -d build/reports/tests/test ]; then
+              cp -a build/reports/tests/test/. ci-artifacts/reports/ui/
+            fi
           fi
-          if [ -d build/allure-results ]; then
+          if [ "${{ steps.ui_tests.outcome }}" = "success" ] && [ -d build/allure-results ]; then
+            cp -a build/allure-results/. ci-artifacts/allure/ui/
+          elif [ "${{ steps.ui_tests.outcome }}" = "failure" ] && [ -d build/allure-results ]; then
             cp -a build/allure-results/. ci-artifacts/allure/ui/
           fi
 
