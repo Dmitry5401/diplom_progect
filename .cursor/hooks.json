@@ -3,12 +3,12 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "python3 tools/hooks/guard_git.py"
+        "command": "sh tools/run.sh guard-git"
       }
     ],
     "afterFileEdit": [
       {
-        "command": "python3 tools/hooks/lint_on_write.py"
+        "command": "sh tools/run.sh lint-on-write"
       }
     ]
   }

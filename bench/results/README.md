@@ -1,6 +1,6 @@
 # Результаты абляции
 
-- **CSV:** `ablation-<timestamp>.csv` после `bench/score_manifest.py`.
+- **CSV:** `ablation-<timestamp>.csv` после `sh tools/run.sh score-manifest`.
 - **Артефакты прогонов:** `trials/<условие>-r<повтор>/` + `trials/manifest.json` (в репозитории, пересчёт без `/tmp`).
 - Локальные копии для агентов: `workdirs/` (в `.gitignore`).
 

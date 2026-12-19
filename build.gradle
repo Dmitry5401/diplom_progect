@@ -62,7 +62,7 @@ tasks.withType(Test) {
     useJUnitPlatform()
     systemProperties(System.getProperties())
 
-    // Примеры для tools/lint_tests.py — не часть прогона CI/gradlew test
+    // Примеры для линтера тестов — не часть прогона CI/gradlew test
     filter {
         excludeTestsMatching 'tests._bad_examples.*'
     }

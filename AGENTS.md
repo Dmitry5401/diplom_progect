@@ -14,7 +14,7 @@
 | API-тесты Booker | `make test-api` (нужен `-DadminPassword='…'` Booker) |
 | UI-тесты платформы | `make test-ui` (пароль платформы) |
 | Один класс | `./gradlew test --tests "tests.api.CreateBookingTests" -DadminPassword='…'` |
-| Линтер тестов | `python3 tools/lint_tests.py <файл или папка>` |
+| Линтер тестов | `sh tools/run.sh lint <файл или папка>` |
 | Покрытие DIP-x | `make trace` |
 | Проверка скиллов | `make skills` |
 | Аудит текста для агента | `make audit` |
@@ -36,7 +36,7 @@
 |---|---|
 | `diplom-create-test` | новый API- или UI-тест по правилу DIP-x в стиле проекта |
 
-Проверка триггеров описания: `python3 tools/skill_prompt_match.py "ваш запрос"`.
+Проверка триггеров описания: `sh tools/run.sh skill-match "ваш запрос"`.
 
 ## Границы
 

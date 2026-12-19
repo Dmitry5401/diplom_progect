@@ -15,7 +15,7 @@ description: "Пишет API- или UI-автотест в diplom_progect: JUni
 2. **API Booker** — класс в `tests.api`, наследник `TestBase`, вызовы только через `api` / `steps`, без `given()` в тесте.
 3. **UI платформа** — наследник `BaseTest`, комната через API, проверки через `ReservationPage`.
 4. Поставь `@Tag("DIP-x")` и `@DisplayName("Объект: условие - результат")`.
-5. Проверь файл: `python3 tools/lint_tests.py путь/к/Классу.java` и точечный `./gradlew test --tests "…" -DadminPassword='…'`.
+5. Проверь файл: `sh tools/run.sh lint путь/к/Классу.java` и точечный `./gradlew test --tests "…" -DadminPassword='…'`.
 
 ## Готово, когда
 

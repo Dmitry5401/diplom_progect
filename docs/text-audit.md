@@ -7,7 +7,7 @@
 | Корзина | Действие | Пример в этом репозитории |
 |---|---|---|
 | **Повторяет код** | удалить | «запросы через `BookingApiClient`, шаги `@Step`» — видно в `src/test/java/api/` |
-| **Проверяется автоматически** | линтер / trace | «нет `given()` в тесте» → **J010** в `tools/lint_tests.py`; покрытие DIP → `make trace` |
+| **Проверяется автоматически** | линтер / trace | «нет `given()` в тесте» → **J010** в линтере `sh tools/run.sh lint`; покрытие DIP → `make trace` |
 | **Суждение** | оставить кратко | R1–R5 в `src/test/java/tests/AGENTS.md` (ожидание из требования, один сценарий) |
 
 ## Разметка утверждений из AGENTS.md
@@ -20,11 +20,11 @@
 | Нет `Thread.sleep` | проверяется | J001 |
 | Ожидание из `specs/requirements.md`, не подгонять под стенд | суждение | R1 |
 | Page Object / API для UI данных | суждение (+ UI AGENTS) | R4, `tests/ui/AGENTS.md` |
-| Не делать git commit/push | проверяется | `tools/hooks/guard_git.py`, `.cursor/hooks.json` |
+| Не делать git commit/push | проверяется | хук `guard-git`, `.cursor/hooks.json` |
 | Скилл с триггерами и «НЕ используй для» | проверяется | `make skills`, `make skill-triggers` |
 
 Инвентаризация размеров: `make audit`.
 
 ## Абляция
 
-Предрегистрация: `bench/preregistration.md`. Прогоны: `bench/README.md` (ручной Cursor) или `python3 bench/run_ablation.py` при настроенном CLI-агенте.
+Предрегистрация: `bench/preregistration.md`. Прогоны: `bench/README.md` (ручной Cursor) или `sh tools/run.sh ablation` при настроенном CLI-агенте.
