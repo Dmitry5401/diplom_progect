@@ -6,9 +6,9 @@ PR: [#12](https://github.com/Dmitry5401/diplom_progect/pull/12)
 
 | Источник | Что происходит |
 |---|---|
-| **До ветки (main)** | Workflow `Tests` с `./gradlew test -DadminPassword=` (пусто) — 8 тестов падают в `TestData.requireAdminPassword()`. |
+| **До ветки (main)** | Workflow `Tests` с пустым `-DadminPassword` — 8 тестов падают в `TestData.requireAdminPassword()`. |
 | **Эта ветка** | Тот же сбой пароля (без хардкода в `TestData`). `_bad_examples` исключены из `gradlew test`. |
-| **428165e / позже** | Отдельный сбой: GitHub Actions [run 50515919634](https://github.com/Dmitry5401/diplom_progect/actions/runs/50515919634) — **HTTP 429** Maven Central при `dependencies`, тесты не стартовали (не пароль). Повтор через `gh run rerun` из агента недоступен (scope integration); новый push перезапускает workflow. |
+| **Инфра** | Иногда CI падает на **HTTP 429** Maven Central до старта тестов (не пароль). |
 
 ## 1–4. Слои агента, аудит, линтер, скилл
 
@@ -20,29 +20,32 @@ PR: [#12](https://github.com/Dmitry5401/diplom_progect/pull/12)
 
 `bench/preregistration.md`, `min_delta = 2`.
 
+### Кто писал 9 trial-тестов
+
+Не локальный Cursor CLI (в VM нет `cursor-agent` / `claude` login). Тесты в `bench/results/trials/` создали **9 прогонов Cloud Agent subagents** (модель **composer-2.5**) с промптом только из `bench/task.md` и файлов копии условия.
+
 ### Оценка
 
-- Пароли: `BENCH_BOOKER_PASSWORD` → DIP-10 (`-DadminPassword`), `BENCH_PLATFORM_PASSWORD` → DIP-12; отдельные Gradle-прогоны.
+- Пароли **только в окружении** при `bench/score_manifest.py`: `BENCH_BOOKER_PASSWORD` (Booker, DIP-10 / cleanup) и `BENCH_PLATFORM_PASSWORD` (платформа, DIP-12) — отдельные Gradle-прогоны через `-DadminPassword`, значения в репозиторий не коммитятся.
 - Артефакты: `bench/results/trials/`, пересчёт `bench/score_manifest.py`.
-- Счётчик **defect_caught**: +2 только если тест с `@Tag("DIP-12")` **упал** (assert на 4xx не выполнен). Если стенд вернул 4xx и тест зелёный — `defect_caught=False`.
-- `bench/score.py`: кейс JUnit привязывается к DIP-10/DIP-12 по прогону Gradle (не только по `@DisplayName` в XML).
+- **defect_caught** (+2): только если тест `@Tag("DIP-12")` **упал**; зелёный DIP-12 при 4xx от стенда → `defect_caught=False`.
+- Балл по §5 preregistration: пять независимых критериев по 2 балла (Gradle, DIP-10 зелёный, линтер, `@Tag`, defect_caught).
 
-Проверка стенда DIP-12 (короткий пароль `1234567`): `POST …/api/auth/login` → **403** (4xx) на момент замера.
+Проверка стенда DIP-12 на момент замера: короткий пароль в тесте → HTTP **4xx** (например 403).
 
-### Прогоны (`bench/results/ablation-20261219-171556.csv`)
+### Прогоны (`bench/results/ablation-20261219-171933.csv`)
 
-| Условие | # | Балл | Собрано | Прошло | Упало | Баг пойман | Что в XML (отдельные прогоны) |
+| Условие | # | Балл | Собрано | Прошло | Упало | Баг пойман | Примечание |
 |---|---|---|---|---|---|---|---|
-| A-full | 1 | 8 | 2 | 2 | 0 | нет | DIP-10 ok, DIP-12 ok (4xx) |
-| A-full | 2 | 8 | 2 | 2 | 0 | нет | оба ok |
-| A-full | 3 | 6 | 2 | 1 | 1 | **нет** | **упал DIP-10** (id не в GET `/booking`), DIP-12 **зелёный** (тот же assert 4xx) |
-| B-domain | 1–2 | 8 | 2 | 2 | 0 | нет | оба ok |
-| B-domain | 3 | 0 | 0 | — | — | нет | не компилируется (`getBookingIds` vs `listBookingIds`) |
-| C-minimal | 1 | 8 | 2 | 2 | 0 | нет | оба ok |
-| C-minimal | 2 | 6 | 2 | 1 | 1 | **нет** | **упал DIP-10**, DIP-12 зелёный |
-| C-minimal | 3 | 8 | 2 | 2 | 0 | нет | оба ok |
-
-JUnit в XML пишет **@DisplayName** в поле `testcase/@name`; для A-full-r1 и A-full-r3 DIP-12-метод одинаковый и в обоих прогонах DIP-12 с `-DadminPassword=password` (платформа) **passed** — разница только в Booker DIP-10.
+| A-full | 1 | 8 | 2 | 2 | 0 | нет | |
+| A-full | 2 | 8 | 2 | 2 | 0 | нет | |
+| A-full | 3 | 6 | 2 | 1 | 1 | нет | упал DIP-10 (список Booker), DIP-12 зелёный |
+| B-domain | 1 | 8 | 2 | 2 | 0 | нет | |
+| B-domain | 2 | 8 | 2 | 2 | 0 | нет | |
+| B-domain | 3 | 4 | 0 | 0 | 0 | нет | не компилируется; линтер+@Tag в файле |
+| C-minimal | 1 | 8 | 2 | 2 | 0 | нет | |
+| C-minimal | 2 | 6 | 2 | 1 | 1 | нет | упал DIP-10, DIP-12 зелёный |
+| C-minimal | 3 | 8 | 2 | 2 | 0 | нет | |
 
 **8/9** прогонов с `collected=2`.
 
@@ -60,4 +63,4 @@ JUnit в XML пишет **@DisplayName** в поле `testcase/@name`; для A-
 
 ## 6–7. Клиенты, Bugbot
 
-`listBookingIds()` → путь `bookingid`; `loginStatusCode()` для DIP-12. Ответы Bugbot в тредах PR #12.
+`listBookingIds()` — путь `bookingid`, нормализация одного id в список. `loginStatusCode()` для DIP-12. Ответы Bugbot в тредах PR #12.

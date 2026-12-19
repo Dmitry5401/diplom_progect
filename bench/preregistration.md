@@ -45,8 +45,10 @@
 
 ## 7. Результат (после прогонов)
 
-Файл CSV: `bench/results/ablation-20261219-171556.csv` (пересчёт: `bench/score_manifest.py` по `bench/results/trials/`).
+Файл CSV: `bench/results/ablation-20261219-171933.csv` (пересчёт: `bench/score_manifest.py` по `bench/results/trials/`, пароли только в `BENCH_*_PASSWORD`).
 
-Вывод `bench/report.py`: медианы score **8 / 8 / 8** (A-full, B-domain, C-minimal); collected **2**; defect_caught **0** (DIP-12 везде зелёный — стенд отдаёт 4xx на короткий пароль; красным был Booker DIP-10 в 2 прогонах).
+Фактический автор trial-тестов: **9× Cloud Agent subagent** (composer-2.5), не интерактивный Cursor/Grok Build (§4 — план; CLI в CI-VM недоступен).
+
+Вывод `bench/report.py`: медианы score **8 / 8 / 8**; collected **2**; defect_caught **0** (DIP-12 зелёный при 4xx стенда; красным DIP-10 в 2 прогонах; B-domain #3 — compile error, score 4 за линтер+@Tag без Gradle).
 
 **Вердикт по §6:** разница медиан **&lt; 2** → больший набор текста **не доказал пользу**; достаточно **C-minimal**, лишнее убрать или перевести в проверки.

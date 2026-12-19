@@ -6,6 +6,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# Legacy product tests без @Tag — не гоняем J004/J008/J009 на каждое сохранение.
+LEGACY_TEST_FILES = frozenset(
+    {
+        "AuthTests.java",
+        "CreateBookingTests.java",
+        "GetBookingTests.java",
+        "UpdateBookingTests.java",
+        "PatchBookingTests.java",
+        "DeleteBookingTests.java",
+        "RoomUiTests.java",
+        "BookingFormTests.java",
+        "TestBase.java",
+        "TestData.java",
+        "TestDataGenerationSteps.java",
+    }
+)
+
 
 def file_path_from_stdin() -> Path | None:
     try:
@@ -39,8 +56,7 @@ def main() -> int:
         pass
     else:
         return 0
-    text = file.read_text("utf-8")
-    if '@Tag("DIP-' not in text and "BenchAblationTests" not in parts[-1]:
+    if parts[-1] in LEGACY_TEST_FILES:
         return 0
     result = subprocess.run(
         [sys.executable, str(ROOT / "tools" / "lint_tests.py"), str(file)],

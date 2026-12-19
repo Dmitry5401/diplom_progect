@@ -225,10 +225,7 @@ def main() -> int:
     bug_cases = by_rule.get(args.bug_req, [])
     caught = tests_ran and any(c["outcome"] == "failed" for c in bug_cases)
 
-    if tests_ran:
-        score_pts = 2 * sum([True, passed, clean, covers, caught])
-    else:
-        score_pts = 0
+    score_pts = 2 * sum([tests_ran, passed, clean, covers, caught])
 
     row = {
         "time": datetime.now().isoformat(timespec="seconds"),

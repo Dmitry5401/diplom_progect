@@ -1,6 +1,7 @@
 package api;
 
 import io.qameta.allure.Step;
+import java.util.ArrayList;
 import java.util.List;
 import models.booking.BookingModel;
 import models.booking.CreateBookingResponseModel;
@@ -49,13 +50,24 @@ public class BookingApiClient {
 
     @Step("Список id бронирований (GET /booking)")
     public List<Integer> listBookingIds() {
-        return given(bookingRequestSpec)
+        Object raw = given(bookingRequestSpec)
             .when()
             .get(BOOKING_PATH)
             .then()
             .statusCode(200)
             .extract()
             .path("bookingid");
+        if (raw instanceof List<?> list) {
+            List<Integer> ids = new ArrayList<>(list.size());
+            for (Object item : list) {
+                ids.add(((Number) item).intValue());
+            }
+            return ids;
+        }
+        if (raw instanceof Number number) {
+            return List.of(number.intValue());
+        }
+        return List.of();
     }
 
     @Step("Получение бронирования по id")
