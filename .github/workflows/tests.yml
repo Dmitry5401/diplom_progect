@@ -36,13 +36,16 @@ jobs:
           cache: gradle
 
       - name: Check Action secrets
+        env:
+          BOOKER_ADMIN_PASSWORD: ${{ secrets.BOOKER_ADMIN_PASSWORD }}
+          PLATFORM_ADMIN_PASSWORD: ${{ secrets.PLATFORM_ADMIN_PASSWORD }}
         run: |
           missing=0
-          if [ -z "${{ secrets.BOOKER_ADMIN_PASSWORD }}" ]; then
+          if [ -z "$BOOKER_ADMIN_PASSWORD" ]; then
             echo "::error::Repository secret BOOKER_ADMIN_PASSWORD is not set (Restful Booker, tests.api.*)."
             missing=1
           fi
-          if [ -z "${{ secrets.PLATFORM_ADMIN_PASSWORD }}" ]; then
+          if [ -z "$PLATFORM_ADMIN_PASSWORD" ]; then
             echo "::error::Repository secret PLATFORM_ADMIN_PASSWORD is not set (automationintesting.online, tests.ui.*)."
             missing=1
           fi
@@ -52,11 +55,26 @@ jobs:
           fi
 
       - name: Run API tests (Restful Booker)
+        id: api_tests
+        continue-on-error: true
         env:
           ADMIN_PASSWORD: ${{ secrets.BOOKER_ADMIN_PASSWORD }}
         run: ./gradlew clean test --tests "tests.api.*" -DadminPassword="$ADMIN_PASSWORD"
 
+      - name: Archive API reports
+        if: always()
+        run: |
+          mkdir -p ci-artifacts/reports/api ci-artifacts/allure/api
+          if [ -d build/reports/tests/test ]; then
+            cp -a build/reports/tests/test/. ci-artifacts/reports/api/
+          fi
+          if [ -d build/allure-results ]; then
+            cp -a build/allure-results/. ci-artifacts/allure/api/
+          fi
+
       - name: Run UI tests (automationintesting.online)
+        id: ui_tests
+        continue-on-error: true
         env:
           ADMIN_PASSWORD: ${{ secrets.PLATFORM_ADMIN_PASSWORD }}
         run: >
@@ -67,18 +85,59 @@ jobs:
           -DbrowserSize=${{ github.event.inputs.browserSize || '1920x1080' }}
           -Dheadless=${{ github.event.inputs.headless || 'true' }}
 
-      - name: Upload Allure results
+      - name: Archive UI reports
+        if: always()
+        run: |
+          mkdir -p ci-artifacts/reports/ui ci-artifacts/allure/ui
+          if [ -d build/reports/tests/test ]; then
+            cp -a build/reports/tests/test/. ci-artifacts/reports/ui/
+          fi
+          if [ -d build/allure-results ]; then
+            cp -a build/allure-results/. ci-artifacts/allure/ui/
+          fi
+
+      - name: Fail job if a test suite failed
+        if: always()
+        run: |
+          failed=0
+          if [ "${{ steps.api_tests.outcome }}" != "success" ]; then
+            echo "::error::API test suite failed (outcome=${{ steps.api_tests.outcome }})."
+            failed=1
+          fi
+          if [ "${{ steps.ui_tests.outcome }}" != "success" ]; then
+            echo "::error::UI test suite failed (outcome=${{ steps.ui_tests.outcome }})."
+            failed=1
+          fi
+          exit "$failed"
+
+      - name: Upload Allure results (API)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
-          path: build/allure-results
+          name: allure-results-api
+          path: ci-artifacts/allure/api
           if-no-files-found: ignore
 
-      - name: Upload test report
+      - name: Upload Allure results (UI)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-report
-          path: build/reports/tests/test
+          name: allure-results-ui
+          path: ci-artifacts/allure/ui
+          if-no-files-found: ignore
+
+      - name: Upload test report (API)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-api
+          path: ci-artifacts/reports/api
+          if-no-files-found: ignore
+
+      - name: Upload test report (UI)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-ui
+          path: ci-artifacts/reports/ui
           if-no-files-found: ignore
