@@ -12,3 +12,6 @@ build/
 
 ### Logs ###
 *.log
+
+### Python ###
+bench/__pycache__/

@@ -62,6 +62,15 @@ tasks.withType(Test) {
     useJUnitPlatform()
     systemProperties(System.getProperties())
 
+    // Примеры для tools/lint_tests.py — не часть прогона CI/gradlew test
+    filter {
+        excludeTestsMatching 'tests._bad_examples.*'
+    }
+    // JUnit 5 discovery: класс *Test в пакете _bad_examples тоже исключаем
+    if (name == 'test') {
+        exclude '**/tests/_bad_examples/**'
+    }
+
     testLogging {
         lifecycle {
             events "started", "skipped", "failed", "standard_error", "standard_out"

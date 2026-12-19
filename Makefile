@@ -27,9 +27,13 @@ check: lint skills skill-triggers trace
 	@echo "check: ok (без живых Gradle-тестов)"
 
 skill-triggers:
-	@python3 tools/skill_prompt_match.py "напиши API-тест на DIP-10" | grep -q diplom-create-test
-	@python3 tools/skill_prompt_match.py "добавь автотест на DIP-12" | grep -q diplom-create-test
-	@python3 -c "import json,subprocess; s=json.loads(subprocess.check_output(['python3','tools/skill_prompt_match.py','обнови README проекта'])); assert s['skills']==[], s"
+	@python3 -c "import json,subprocess as sp; \
+	a=json.loads(sp.check_output(['python3','tools/skill_prompt_match.py','напиши API-тест на DIP-10'])); \
+	b=json.loads(sp.check_output(['python3','tools/skill_prompt_match.py','добавь автотест на DIP-12'])); \
+	c=json.loads(sp.check_output(['python3','tools/skill_prompt_match.py','обнови README проекта'])); \
+	assert a['skills']==['diplom-create-test'], a; \
+	assert b['skills']==['diplom-create-test'], b; \
+	assert c['skills']==[], c"
 	@echo "skill-triggers: ok"
 
 ablation-dry-run:

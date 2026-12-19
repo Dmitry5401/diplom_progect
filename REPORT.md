@@ -1,98 +1,79 @@
 # REPORT: домашнее задание QA.GURU — Cursor-агент (diplom_progect)
 
-Репозиторий: [Dmitry5401/diplom_progect](https://github.com/Dmitry5401/diplom_progect). Шаблон задания: [qaguru-ai-autotests-template](https://github.com/Dmitry5401/qaguru-ai-autotests-template).
+PR: [#12](https://github.com/Dmitry5401/diplom_progect/pull/12)
+
+## CI (отделить от домашки)
+
+| Источник | Что происходит |
+|---|---|
+| **До ветки (main)** | Workflow `Tests` с `./gradlew test -DadminPassword=` (пусто) — 8 тестов падают в `TestData.requireAdminPassword()` (`IllegalStateException`). Последние прогоны main: runs 32–34. |
+| **Эта ветка** | Тот же сбой пароля (не чиним: без хардкода и без ослабления `TestData`). Добавлено: в лог попадал `_bad_examples` — **исправлено** в `build.gradle` (`filter` + `exclude` для `tests._bad_examples`). |
+| **Проверка локально** | `./gradlew test -DadminPassword=` → 8 failed, **0** тестов из `tests._bad_examples`. |
 
 ## 1. Слои агента
 
-| Слой | Файлы | Назначение |
-|---|---|---|
-| Правила | `AGENTS.md`, `src/test/java/tests/AGENTS.md`, `src/test/java/tests/ui/AGENTS.md` | команды, границы, суждения R1–R5 |
-| Скилл | `.agents/skills/diplom-create-test/`, симлинк `.cursor/skills` | процедура нового теста по DIP-x |
-| Линтер | `tools/lint_tests.py` (J001–J014) | детерминированные правила; **J010** = HTTP только через клиенты |
-| Хуки | `.cursor/hooks.json` → `tools/hooks/guard_git.py`, `lint_on_write.py` | запрет git write, линтер после правки теста |
-| Спеки | `specs/constitution.md`, `specs/requirements.md` | DIP-x для trace и bench |
-| Абляция | `bench/` | A-full / B-domain / C-minimal, задача DIP-10 и DIP-12 |
+См. предыдущие разделы AGENTS, скилл `diplom-create-test`, линтер J001–J014, хуки `.cursor/hooks.json`, `docs/text-audit.md`, `bench/`.
 
-Подключение Cursor: `docs/connect/cursor.md`.
+## 2–4. Аудит, линтер, скилл
 
-## 2. Текстовый аудит (три корзины)
-
-| Утверждение | Корзина | Действие |
-|---|---|---|
-| «Клиенты в `api/`, Page Object в `pages/`» | повторяет код | убрано из длинных правил; остаётся ссылка в AGENTS |
-| «Нет `given()` / `RestAssured` в теле теста» | проверяется | **J010**, убрано из прозы |
-| «Нет sleep, маркер DIP, формат DisplayName» | проверяется | J001, J004, J009, J011 |
-| «Ожидание из requirements, не подгонять» | суждение | R1 в `tests/AGENTS.md` |
-| «Один тест — одно поведение» | суждение | R2 |
-| «Свои данные и уборка» | суждение (+ J013) | R3 |
-| «Проверять суть после 200» | суждение | R4 |
-
-Полная таблица: `docs/text-audit.md`. Инвентаризация: `make audit`.
-
-## 3. Правило → линтер и плохой пример
-
-| Было (текст) | Стало | Пример |
-|---|---|---|
-| «Запросы только через `ApiClient` / клиенты платформы» (`tests/AGENTS.md`, слой API) | **J010** | `src/test/java/tests/_bad_examples/BadLintExamplesTest.java` |
-
-**Команда:**
-
-```bash
-python3 tools/lint_tests.py src/test/java/tests/_bad_examples/BadLintExamplesTest.java
-```
-
-**Результат (фрагмент):** нарушение J010 на методе `testDirectGivenInTest` (`given()` в тесте). Самопроверка: `make lint` / `--expect`.
-
-## 4. Скилл `diplom-create-test`
-
-| Проверка | Фраза | Ожидание | Как проверено |
-|---|---|---|---|
-| Триггер 1 | «напиши API-тест на DIP-10» | скилл `diplom-create-test` | `make skill-triggers`, `tools/skill_prompt_match.py` |
-| Триггер 2 | «добавь автотест на DIP-12» | тот же скилл | то же |
-| Чужая фраза | «обнови README проекта» | скилл **не** выбирается | `assert skills == []` в `make skill-triggers` |
-
-Формат скилла: `make skills` (`tools/check_skills.py`).
+Без изменений по смыслу; `make skill-triggers` проверяет поле **`skills`**, не JSON `triggers`. `make check` — ok.
 
 ## 5. Абляция A / B / C
 
-### Правило решения (до прогонов)
+### Правило решения (до прогонов, не менялось)
 
-Из `bench/preregistration.md` и `bench/ablation.toml` (`min_delta = 2`):
+`bench/preregistration.md`, `min_delta = 2`: больший набор текста остаётся, только если медиана балла выше медианы меньшего набора **≥ 2**.
 
-> Оставляю больший набор текста, только если медиана балла 0–10 выше медианы меньшего набора хотя бы на **2**. Иначе лишний текст убираю или перевожу в проверки.
+### Как выполнялись 9 прогонов
 
-Метрики считает `bench/score.py` (Gradle + линтер + `@Tag` + дефект DIP-12).
-
-### Прогоны
-
-| Условие | Прогон | Балл | Собрано | Линтер | DIP-10/12 | Баг DIP-12 | Статус |
-|---|---|---|---|---|---|---|---|
-| A-full | 1–3 | — | — | — | — | — | **не выполнялось** (нет интерактивного Cursor в Cloud Agent) |
-| B-domain | 1–3 | — | — | — | — | — | **не выполнялось** |
-| C-minimal | 1–3 | — | — | — | — | — | **не выполнялось** |
-
-`python3 bench/run_ablation.py` в этой среде завершается заглушкой `bench/manual_ablation_placeholder.py`.
-
-### Что сделать Дмитрию
-
-1. Прочитать `bench/preregistration.md` (правило уже зафиксировано).
-2. `python3 bench/run_ablation.py --dry-run` — план копий по условиям.
-3. Для каждого условия × 3 повтора: новый чат Grok Build → текст из `bench/task.md` → сохранить `BenchAblationTests.java`.
-4. Оценка каждого прогона:  
-   `export BENCH_ADMIN_PASSWORD='пароль платформы'`  
-   `python3 bench/score.py src/test/java/tests/api/BenchAblationTests.java --label A-full --csv bench/results/ablation-<дата>.csv`
-5. Таблица и вердикт: `python3 bench/report.py bench/results/ablation-<дата>.csv` — перенести медианы в этот раздел.
-
-План эксперимента без запусков: `make ablation-dry-run`.
-
-## 6. Команды приёмки
-
-| Проверка | Команда |
+| Способ | Результат |
 |---|---|
-| Линтер + скиллы + триггеры | `make check` |
-| Покрытие DIP (DIP-10/12 непокрыты намеренно) | `make trace` |
-| Аудит токенов | `make audit` |
+| Shell CLI (`cursor-agent`, `agent`, `claude`) | **нет** в PATH (`bench/results/cli-probe-20261219.log`, exit 127) |
+| `npx @anthropic-ai/claude-code -p …` | **Not logged in** |
+| `python3 bench/run_ablation.py` | вызывает `bench/ablation_agent_command.sh` → те же CLI |
+| **Фактические 9 прогонов** | Cloud Agent **subagents** (composer-2.5) в изолированных копиях из `bench/prepare_workdirs.py` + `bench/results/ablation-workdirs.json`; оценка `bench/score_manifest.py` |
 
-## 7. Итог
+Полный Gradle-прогон в `score.py` требует **`BENCH_BOOKER_PASSWORD`** (→ `-DadminPassword` Booker для `TestBase`). Без секрета в VM прогоны дают `initializationError` / частичные метрики; баллы ниже — **не выдумывались**, см. CSV.
 
-Инфраструктура Cursor-агента для Java-проекта добавлена по layout шаблона; абляция подготовлена и **прогоны агента не фабриковались** — их нужно выполнить локально в Grok Build по `bench/README.md`.
+### Прогоны (`bench/results/ablation-20261219-170308.csv`)
+
+| Условие | # | Балл | Собрано | Прошло | Упало | Линтер | DIP-10/12 в файле | Баг пойман |
+|---|---|---|---|---|---|---|---|---|
+| A-full | 1 | 4 | 0 | 0 | 0 | 0 | да | нет |
+| A-full | 2 | 4 | 0 | 0 | 1 | 0 | да | нет |
+| A-full | 3 | 4 | 0 | 0 | 1 | 0 | да | нет |
+| B-domain | 1 | 4 | 0 | 0 | 0 | 0 | да | нет |
+| B-domain | 2 | 4 | 0 | 0 | 1 | 0 | да | нет |
+| B-domain | 3 | 4 | 0 | 0 | 0 | 0 | да | нет |
+| C-minimal | 1 | 4 | 0 | 0 | 1 | 0 | да | нет |
+| C-minimal | 2 | 4 | 0 | 0 | 1 | 0 | да | нет |
+| C-minimal | 3 | 4 | 0 | 0 | 1 | 0 | да | нет |
+
+### Медианы
+
+| Условие | score | collected | defect_caught |
+|---|---|---|---|
+| A-full | 4 | 0 | 0 |
+| B-domain | 4 | 0 | 0 |
+| C-minimal | 4 | 0 | 0 |
+
+### Вердикт по предрегистрации
+
+При медиане **4 = 4 = 4** разница **&lt; 2** для пар A-full vs B-domain и B-domain vs C-minimal → **дополнительный текст не доказал пользу** по объективному баллу в этих прогонах.
+
+Повтор с живыми стендами (после `export BENCH_BOOKER_PASSWORD=…` и при необходимости `BENCH_PLATFORM_PASSWORD`):
+
+```bash
+python3 bench/score_manifest.py
+python3 bench/report.py bench/results/ablation-<timestamp>.csv
+```
+
+## 6. Изменения для DIP-10 / DIP-12 (проект)
+
+- `BookingApiClient.listBookingIds()` — GET `/booking`
+- `PlatformAuthApi.loginStatusCode()` — без assert 200
+- `bench/task.md` ссылается на эти методы
+
+## 7. Bugbot PR #12
+
+Исправлены замечания по `make skill-triggers`, `score.py`, `run_ablation.py`, условиям B/C, `build.gradle`, клиентам API, линтеру (J006, `@ParameterizedTest`). Отклонено с ответом в треде: **J010 только в теле `@Test`** (хелперы в клиентах — ок).

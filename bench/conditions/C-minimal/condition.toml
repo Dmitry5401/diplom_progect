@@ -8,6 +8,7 @@ remove = [
   "specs/constitution.md",
   "specs/README.md",
   "docs",
+  "REPORT.md",
 ]
 [keep_sections]
 "AGENTS.md" = ["Проект", "Команды", "Границы"]

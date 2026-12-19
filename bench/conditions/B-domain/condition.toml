@@ -7,6 +7,7 @@ remove = [
   "specs/constitution.md",
   "specs/README.md",
   "docs",
+  "REPORT.md",
 ]
 [strip_sections]
 "AGENTS.md" = ["Скиллы"]

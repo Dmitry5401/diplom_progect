@@ -1,9 +1,8 @@
 # Абляция для diplom_progect. Агент запускается вручную в Cursor/Grok Build, если нет CLI.
 
 [agent]
-name = "cursor-grok-build"
-# Cloud-агент не запускает интерактивный Cursor: используйте ручной протокол в REPORT.md.
-command = ["python3", "bench/manual_ablation_placeholder.py", "{prompt}"]
+name = "cli-probe"
+command = ["sh", "bench/ablation_agent_command.sh", "{prompt}"]
 model = ""
 timeout_s = 3600
 stats = "none"

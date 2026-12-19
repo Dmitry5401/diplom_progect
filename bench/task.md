@@ -7,7 +7,8 @@
 Напиши API-автотесты на правила **DIP-10** и **DIP-12** из `specs/requirements.md`.
 Класс: `src/test/java/tests/api/BenchAblationTests.java`, пакет `tests.api`, наследник `TestBase`.
 Вызовы только через `api` / клиенты платформы, без `given()` в тесте. Маркеры `@Tag("DIP-10")` и `@Tag("DIP-12")`, `@DisplayName` по формуле из `src/test/java/tests/AGENTS.md`.
-Для DIP-12 используй `PlatformAuthApi` и `-DadminPassword` платформы. Остальные файлы не меняй.
+Для DIP-12 используй `PlatformAuthApi.loginStatusCode` (не `login`, там ожидается 200).
+DIP-10: список — `api.booking.listBookingIds()`. Остальные файлы не меняй.
 По окончании прогони тесты и напиши, сколько passed/failed.
 
 ---

@@ -29,7 +29,7 @@ RULES = {
     "J007": "условная логика if в теле теста: один тест — один сценарий",
     "J008": "запрещённое слово в @DisplayName",
     "J009": "@DisplayName не по формуле «Объект: условие - результат»",
-    "J010": "HTTP-вызов мимо клиента: given()/RestAssured. в классе теста",
+    "J010": "HTTP-вызов мимо клиента: given()/RestAssured. в теле метода @Test/@ParameterizedTest",
     "J011": "нет @DisplayName у @Test",
     "J012": "assert с || в одном выражении — прячет падение",
     "J013": "литерал id бронирования/комнаты в тесте (зависимость от чужих данных)",
@@ -70,7 +70,7 @@ def split_test_methods(text: str) -> list[tuple[str, int, int, str]]:
     result: list[tuple[str, int, int, str]] = []
     i = 0
     while i < len(lines):
-        if "@Test" not in lines[i]:
+        if "@Test" not in lines[i] and "@ParameterizedTest" not in lines[i]:
             i += 1
             continue
         start = i
@@ -124,6 +124,8 @@ def has_assertion(body: str) -> bool:
     if re.search(r"assert\w*\s*\(", body) and "assertTrue(true" not in body.replace(" ", ""):
         return True
     if re.search(r"\.should\s*\(", body):
+        return True
+    if re.search(r"\.check[A-Z]\w*\s*\(", body):
         return True
     return False
 

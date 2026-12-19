@@ -140,7 +140,10 @@ def run_one(name: str, condition: dict, repeat: int, config: dict, csv_path: Pat
     (work / "agent-output.txt").write_text(stdout if isinstance(stdout, str) else "", "utf-8")
     stats = parse_stats(agent.get("stats", "none"), stdout if isinstance(stdout, str) else "")
     files = [f for f in run.get("test_files", ["tests/api/test_bench.py"]) if (work / f).exists()]
-    args = [sys.executable, str(BENCH / "score.py"), *(files or ["tests/api/test_bench.py"]),
+    score_py = work / "bench" / "score.py"
+    if not score_py.exists():
+        score_py = BENCH / "score.py"
+    args = [sys.executable, str(score_py), *(files or ["tests/api/test_bench.py"]),
             "--label", name, "--csv", str(csv_path),
             "--cost-usd", str(stats.get("cost_usd", "")), "--tokens", str(stats.get("tokens", "")),
             "--duration-s", str(stats.get("duration_s") or elapsed),
