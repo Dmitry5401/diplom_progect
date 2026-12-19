@@ -35,7 +35,7 @@ PR: [#12](https://github.com/Dmitry5401/diplom_progect/pull/12)
 
 Полный Gradle-прогон в `score.py` требует **`BENCH_BOOKER_PASSWORD`** (→ `-DadminPassword` Booker для `TestBase`). Без секрета в VM прогоны дают `initializationError` / частичные метрики; баллы ниже — **не выдумывались**, см. CSV.
 
-### Прогоны (`bench/results/ablation-20261219-170308.csv`)
+### Прогоны (`bench/results/ablation-20261219-170345.csv`)
 
 | Условие | # | Балл | Собрано | Прошло | Упало | Линтер | DIP-10/12 в файле | Баг пойман |
 |---|---|---|---|---|---|---|---|---|
