@@ -1,38 +1,31 @@
 #!/usr/bin/env python3
-"""Оценить все прогоны из bench/results/ablation-workdirs.json в один CSV."""
-import json
+"""Оценить сохранённые артефакты из bench/results/trials/manifest.json.
+
+Пароли только в окружении (не коммитить):
+  export BENCH_BOOKER_PASSWORD=...   # Restful Booker (-DadminPassword для DIP-10)
+  export BENCH_PLATFORM_PASSWORD=... # платформа (-DadminPassword для DIP-12)
+"""
 import os
-import subprocess
 import sys
-from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = ROOT / "bench" / "results" / "ablation-workdirs.json"
+sys.path.insert(0, str(ROOT / "bench"))
+
+from trial_artifacts import score_all  # noqa: E402
 
 
 def main() -> int:
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    csv_path = ROOT / "bench" / "results" / f"ablation-{stamp}.csv"
-    if not MANIFEST.exists():
-        print("Сначала: python3 bench/prepare_workdirs.py", file=sys.stderr)
+    booker = os.environ.get("BENCH_BOOKER_PASSWORD", "")
+    platform = os.environ.get("BENCH_PLATFORM_PASSWORD", "")
+    if not booker or not platform:
+        print(
+            "Задайте BENCH_BOOKER_PASSWORD и BENCH_PLATFORM_PASSWORD в окружении "
+            "(не коммитить).",
+            file=sys.stderr,
+        )
         return 2
-    manifest = json.loads(MANIFEST.read_text("utf-8"))
-    for item in manifest:
-        work = Path(item["workdir"])
-        test = work / "src/test/java/tests/api/BenchAblationTests.java"
-        args = [
-            sys.executable,
-            str(ROOT / "bench" / "score.py"),
-            str(test.relative_to(work)) if test.exists() else "src/test/java/tests/api/BenchAblationTests.java",
-            "--label",
-            item["condition"],
-            "--csv",
-            str(csv_path),
-            "--duration-s",
-            "0",
-        ]
-        subprocess.run(args, cwd=work, env=os.environ.copy(), check=False)
+    csv_path = score_all(None, booker, platform)
     print(csv_path)
     return 0
 

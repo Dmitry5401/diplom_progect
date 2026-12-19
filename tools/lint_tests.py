@@ -70,7 +70,7 @@ def split_test_methods(text: str) -> list[tuple[str, int, int, str]]:
     result: list[tuple[str, int, int, str]] = []
     i = 0
     while i < len(lines):
-        if "@Test" not in lines[i] and "@ParameterizedTest" not in lines[i]:
+        if not re.search(r"@(?:Parameterized)?Test\b", lines[i]):
             i += 1
             continue
         start = i
@@ -194,8 +194,7 @@ def lint_file(path: Path, rules: set[str]) -> list[Violation]:
 
 def collect(paths: list[str]) -> list[Path]:
     files: list[Path] = []
-    default = [str(DEFAULT_ROOT / "_bad_examples")]
-    for raw in paths or default:
+    for raw in paths or [str(DEFAULT_ROOT)]:
         path = Path(raw)
         if not path.is_absolute():
             path = ROOT / path

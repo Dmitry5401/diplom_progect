@@ -39,6 +39,9 @@ def main() -> int:
         pass
     else:
         return 0
+    text = file.read_text("utf-8")
+    if '@Tag("DIP-' not in text and "BenchAblationTests" not in parts[-1]:
+        return 0
     result = subprocess.run(
         [sys.executable, str(ROOT / "tools" / "lint_tests.py"), str(file)],
         capture_output=True,

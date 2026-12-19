@@ -1,0 +1,9 @@
+{
+  "condition": "B-domain",
+  "repeat": 2,
+  "captured_from": "/tmp/ablation-B-domain-2-owds24e1",
+  "files": [
+    "src/test/java/api/BookingApiClient.java",
+    "src/test/java/tests/api/BenchAblationTests.java"
+  ]
+}

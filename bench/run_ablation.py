@@ -18,6 +18,7 @@
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -143,11 +144,17 @@ def run_one(name: str, condition: dict, repeat: int, config: dict, csv_path: Pat
     score_py = work / "bench" / "score.py"
     if not score_py.exists():
         score_py = BENCH / "score.py"
+    booker = os.environ.get("BENCH_BOOKER_PASSWORD", "")
+    platform = os.environ.get("BENCH_PLATFORM_PASSWORD", "")
     args = [sys.executable, str(score_py), *(files or ["tests/api/test_bench.py"]),
             "--label", name, "--csv", str(csv_path),
             "--cost-usd", str(stats.get("cost_usd", "")), "--tokens", str(stats.get("tokens", "")),
             "--duration-s", str(stats.get("duration_s") or elapsed),
             "--req", *run.get("req", ["BS-10", "BS-12"])]
+    if booker:
+        args.extend(["--booker-password", booker])
+    if platform:
+        args.extend(["--platform-password", platform])
     score = subprocess.run(args, cwd=work, capture_output=True, text=True)
     status = "ok" if files else "агент не создал файл теста"
     if not keep:

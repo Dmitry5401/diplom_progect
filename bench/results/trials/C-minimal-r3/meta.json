@@ -1,0 +1,10 @@
+{
+  "condition": "C-minimal",
+  "repeat": 3,
+  "captured_from": "/tmp/ablation-C-minimal-3-vpbfwpgn",
+  "files": [
+    "src/test/java/api/BookingApiClient.java",
+    "src/test/java/api/platform/PlatformAuthApi.java",
+    "src/test/java/tests/api/BenchAblationTests.java"
+  ]
+}

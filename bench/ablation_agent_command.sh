@@ -1,25 +1,48 @@
 #!/usr/bin/env sh
-# Команда агента для bench/run_ablation.py: перебор CLI, без заглушки-«успеха».
+# Команда агента для bench/run_ablation.py: перебор CLI по очереди, без exec на первом же бинарнике.
 set -eu
 PROMPT="${1:?prompt required}"
 WORKDIR="${PWD}"
+STDERR="${TMPDIR:-/tmp}/ablation-agent-$$.stderr"
+
+run_ok() {
+  "$@" 2>"$STDERR"
+}
 
 if command -v cursor-agent >/dev/null 2>&1; then
-  exec cursor-agent -p "$PROMPT" --workspace "$WORKDIR"
+  if run_ok cursor-agent -p "$PROMPT" --workspace "$WORKDIR"; then
+    cat "$STDERR" >&2
+    exit 0
+  fi
+  cat "$STDERR" >&2
 fi
+
 if command -v agent >/dev/null 2>&1; then
-  exec agent -p "$PROMPT"
+  if run_ok agent -p "$PROMPT"; then
+    cat "$STDERR" >&2
+    exit 0
+  fi
+  cat "$STDERR" >&2
 fi
+
 if command -v claude >/dev/null 2>&1; then
-  exec claude -p "$PROMPT" --add-dir "$WORKDIR"
+  if run_ok claude -p "$PROMPT" --add-dir "$WORKDIR" \
+    --permission-mode acceptEdits \
+    --allowed-tools "Edit Write Read Glob Grep Bash"; then
+    cat "$STDERR" >&2
+    exit 0
+  fi
+  cat "$STDERR" >&2
 fi
 
 # Claude Code через npx (нужен login / API key)
 if npx --yes @anthropic-ai/claude-code@latest -p "$PROMPT" \
   --add-dir "$WORKDIR" \
-  --allow-dangerously-skip-permissions 2>/tmp/ablation-claude-stderr.txt; then
-  cat /tmp/ablation-claude-stderr.txt >&2
+  --permission-mode acceptEdits \
+  --allowed-tools "Edit Write Read Glob Grep Bash" 2>"$STDERR"; then
+  cat "$STDERR" >&2
   exit 0
 fi
-cat /tmp/ablation-claude-stderr.txt >&2
+cat "$STDERR" >&2
+rm -f "$STDERR"
 exit 127

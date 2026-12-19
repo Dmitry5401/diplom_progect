@@ -1,9 +1,14 @@
-"""Оценка BenchAblationTests.java после работы агента (JUnit 5 / Gradle).
+"""Оценка BenchAblationTests.java (JUnit 5 / Gradle).
 
-Запуск: python3 bench/score.py src/test/java/tests/api/BenchAblationTests.java --label A-full
+DIP-10 и DIP-12 гоняются отдельно: Booker и платформа используют один `-DadminPassword`,
+но пароли разные — передайте через аргументы (или env только на время вызова, не в репо):
 
-Пароли (не коммитить): BENCH_BOOKER_PASSWORD для Restful Booker (-DadminPassword),
-опционально BENCH_PLATFORM_PASSWORD для DIP-12 в тесте (см. bench/README.md).
+  --booker-password   Restful Booker (DIP-10, cleanup TestBase)
+  --platform-password automationintesting.online (DIP-12)
+
+Запуск:
+  python3 bench/score.py src/test/java/tests/api/BenchAblationTests.java --label A-full \\
+    --booker-password '***' --platform-password '***'
 """
 from __future__ import annotations
 
@@ -21,6 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 PROJECT = Path.cwd()
+CLASS = "tests.api.BenchAblationTests"
 
 
 def git(*args: str) -> str:
@@ -31,12 +37,12 @@ def git(*args: str) -> str:
 
 
 def split_test_blocks(text: str) -> list[tuple[str, str]]:
-    """Имя метода -> блок от аннотаций до закрывающей скобки метода."""
     lines = text.splitlines()
     out: list[tuple[str, str]] = []
     i = 0
     while i < len(lines):
-        if "@Test" not in lines[i] and "@ParameterizedTest" not in lines[i]:
+        line = lines[i]
+        if not re.search(r"@(?:Parameterized)?Test\b", line):
             i += 1
             continue
         start = i
@@ -52,6 +58,7 @@ def split_test_blocks(text: str) -> list[tuple[str, str]]:
         if j >= len(lines):
             break
         m = re.search(r"\bvoid\s+(\w+)\s*\(", lines[j])
+        assert m
         name = m.group(1)
         brace, k = 0, j
         while k < len(lines):
@@ -67,7 +74,6 @@ def split_test_blocks(text: str) -> list[tuple[str, str]]:
 
 
 def req_tags(files: list[str]) -> dict[str, list[str]]:
-    """JUnit XML использует @DisplayName, если он задан — дублируем ключи."""
     result: dict[str, list[str]] = {}
     display_re = re.compile(r'@DisplayName\("([^"]*)"\)')
     for f in files:
@@ -82,30 +88,49 @@ def req_tags(files: list[str]) -> dict[str, list[str]]:
     return result
 
 
-def run_gradle(class_name: str = "tests.api.BenchAblationTests") -> list[dict]:
+def method_for_rule(files: list[str], rule: str) -> str | None:
+    for f in files:
+        for name, block in split_test_blocks(Path(f).read_text("utf-8")):
+            if rule in re.findall(r'@Tag\("([A-Z]+-\d+)"\)', block):
+                return name
+    return None
+
+
+def run_one_method(method: str, admin_password: str) -> list[dict]:
     results_dir = PROJECT / "build" / "test-results" / "test"
     if results_dir.exists():
         shutil.rmtree(results_dir)
-    props: list[str] = []
-    booker = os.environ.get("BENCH_BOOKER_PASSWORD", "")
-    if booker:
-        props.append(f"-DadminPassword={booker}")
-    cmd = ["./gradlew", "cleanTest", "test", "--tests", class_name, *props]
-    proc = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True)
-    cases: list[dict] = []
+    if not admin_password:
+        return [{"name": "initializationError", "outcome": "error"}]
+    test_sel = f"{CLASS}.{method}"
+    cmd = [
+        "./gradlew",
+        "cleanTest",
+        "test",
+        "--tests",
+        test_sel,
+        f"-DadminPassword={admin_password}",
+    ]
+    subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True)
     if not results_dir.exists():
-        return [{"name": "", "outcome": "error"}]
-    xml_files = [p for p in results_dir.glob("TEST-*.xml") if "BenchAblation" in p.name]
-    if not xml_files:
-        return [{"name": "", "outcome": "error"}] if proc.returncode != 0 else []
-    for xml_file in xml_files:
-        for case in ET.parse(xml_file).getroot().iter("testcase"):
+        return [{"name": "initializationError", "outcome": "error"}]
+    cases: list[dict] = []
+    for xml_file in results_dir.glob("TEST-*.xml"):
+        if "BenchAblation" not in xml_file.name:
+            continue
+        root = ET.parse(xml_file).getroot()
+        for case in root.iter("testcase"):
             outcome = "passed"
             for tag in ("error", "failure", "skipped"):
                 if case.find(tag) is not None:
                     outcome = {"error": "error", "failure": "failed", "skipped": "skipped"}[tag]
             cases.append({"name": case.get("name", ""), "outcome": outcome})
-    return cases or [{"name": "", "outcome": "error"}]
+        if root.get("errors") != "0" or root.get("failures") != "0":
+            for case in root.iter("testcase"):
+                if case.get("name") == "initializationError" or case.find("error") is not None:
+                    if not cases:
+                        cases.append({"name": "initializationError", "outcome": "error"})
+    return cases or [{"name": method, "outcome": "error"}]
 
 
 def lint(files: list[str]) -> int:
@@ -140,6 +165,8 @@ def main() -> int:
     parser.add_argument("--duration-s", default="")
     parser.add_argument("--cost-usd", default="")
     parser.add_argument("--tokens", default="")
+    parser.add_argument("--booker-password", default=os.environ.get("BENCH_BOOKER_PASSWORD", ""))
+    parser.add_argument("--platform-password", default=os.environ.get("BENCH_PLATFORM_PASSWORD", ""))
     parser.add_argument("--req", nargs="+", default=["DIP-10", "DIP-12"])
     parser.add_argument("--bug-req", default="DIP-12")
     parser.add_argument("--csv", default=str(HERE / "bench" / "results" / "runs.csv"))
@@ -152,37 +179,63 @@ def main() -> int:
     static_tags: set[str] = set()
     for f in files:
         static_tags.update(re.findall(r'@Tag\("([A-Z]+-\d+)"\)', Path(f).read_text("utf-8")))
-    cases = run_gradle() if files else []
+
+    dip10_method = method_for_rule(files, "DIP-10")
+    dip12_method = method_for_rule(files, "DIP-12")
+    cases: list[dict] = []
+    if files and dip10_method:
+        cases.extend(run_one_method(dip10_method, args.booker_password))
+    elif files:
+        cases.append({"name": "", "outcome": "error"})
+    if files and dip12_method:
+        cases.extend(run_one_method(dip12_method, args.platform_password))
+    elif files:
+        cases.append({"name": "", "outcome": "error"})
+
     errors = sum(c["outcome"] == "error" for c in cases)
+    init_err = "initializationError" in {c["name"] for c in cases}
     by_rule = {rule: [c for c in cases if rule in markers.get(c["name"], [])] for rule in args.req}
     clean_rules = [r for r in args.req if r != args.bug_req]
     covered = [r for r in args.req if r in static_tags]
 
-    collected = bool(cases) and errors == 0 and "initializationError" not in {
-        c["name"] for c in cases
-    }
-    passed = collected and all(
+    has_passwords = bool(args.booker_password and args.platform_password)
+    tests_ran = (
+        bool(files)
+        and has_passwords
+        and dip10_method
+        and dip12_method
+        and not init_err
+        and errors == 0
+        and len(cases) >= 2
+    )
+    collected_count = len(cases) if tests_ran else 0
+    passed = tests_ran and all(
         by_rule[r] and all(c["outcome"] == "passed" for c in by_rule[r]) for r in clean_rules
     )
     violations = lint(files) if files else -1
     clean = violations == 0 and bool(files)
     covers = len(covered) == len(args.req)
     bug_cases = by_rule.get(args.bug_req, [])
-    caught = collected and any(c["outcome"] == "failed" for c in bug_cases)
+    caught = tests_ran and any(c["outcome"] == "failed" for c in bug_cases)
+
+    if tests_ran:
+        score_pts = 2 * sum([True, passed, clean, covers, caught])
+    else:
+        score_pts = 0
 
     row = {
         "time": datetime.now().isoformat(timespec="seconds"),
         "label": args.label,
         "commit": git("describe", "--tags", "--always", "--dirty"),
-        "collected": len(cases) if collected else 0,
-        "collect_errors": errors,
+        "collected": collected_count,
+        "collect_errors": errors + (0 if has_passwords else 1),
         "passed": sum(c["outcome"] == "passed" for c in cases),
         "failed": sum(c["outcome"] == "failed" for c in cases),
         "lint_violations": violations,
         "req_covered": " ".join(covered),
         "req_target": " ".join(args.req),
         "defect_caught": caught,
-        "score": 2 * sum([collected, passed, clean, covers, caught]),
+        "score": score_pts,
         "cost_usd": args.cost_usd,
         "tokens": args.tokens,
         "duration_s": args.duration_s,

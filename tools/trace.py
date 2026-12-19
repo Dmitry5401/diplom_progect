@@ -31,7 +31,8 @@ def tags_in_file(path: Path) -> set[str]:
 def main() -> int:
     covered: set[str] = set()
     for cls, rules in KNOWN.items():
-        covered.update(rules)
+        if any(TESTS.rglob(f"{cls}.java")):
+            covered.update(rules)
     for path in TESTS.rglob("*.java"):
         if "_bad_examples" in path.parts:
             continue

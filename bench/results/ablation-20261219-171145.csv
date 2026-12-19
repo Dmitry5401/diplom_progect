@@ -1,0 +1,10 @@
+time,label,commit,collected,collect_errors,passed,failed,lint_violations,req_covered,req_target,defect_caught,score,cost_usd,tokens,duration_s,files
+2026-12-19T17:12:08,A-full,77044ea,2,0,2,0,0,DIP-10 DIP-12,DIP-10 DIP-12,False,8,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:12:24,A-full,6ec00fb,2,0,2,0,0,DIP-10 DIP-12,DIP-10 DIP-12,False,8,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:12:36,A-full,d9756a5-dirty,2,0,1,1,0,DIP-10 DIP-12,DIP-10 DIP-12,False,6,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:12:48,B-domain,cb07f63,2,0,2,0,0,DIP-10 DIP-12,DIP-10 DIP-12,False,8,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:13:01,B-domain,1221ec8,2,0,2,0,0,DIP-10 DIP-12,DIP-10 DIP-12,False,8,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:13:02,B-domain,2b54d7d-dirty,0,2,0,0,0,DIP-10 DIP-12,DIP-10 DIP-12,False,0,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:13:15,C-minimal,7504f8f,2,0,2,0,0,DIP-10 DIP-12,DIP-10 DIP-12,False,8,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:13:26,C-minimal,2c6df40-dirty,2,0,1,1,0,DIP-10 DIP-12,DIP-10 DIP-12,False,6,,,,src/test/java/tests/api/BenchAblationTests.java
+2026-12-19T17:13:38,C-minimal,6c288af-dirty,2,0,2,0,0,DIP-10 DIP-12,DIP-10 DIP-12,False,8,,,,src/test/java/tests/api/BenchAblationTests.java

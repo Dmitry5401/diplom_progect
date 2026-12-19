@@ -6,11 +6,11 @@
 
 Напиши API-автотесты на правила **DIP-10** и **DIP-12** из `specs/requirements.md`.
 Класс: `src/test/java/tests/api/BenchAblationTests.java`, пакет `tests.api`, наследник `TestBase`.
-Вызовы только через `api` / клиенты платформы, без `given()` в тесте. Маркеры `@Tag("DIP-10")` и `@Tag("DIP-12")`, `@DisplayName` по формуле из `src/test/java/tests/AGENTS.md`.
-Для DIP-12 используй `PlatformAuthApi.loginStatusCode` (не `login`, там ожидается 200).
-DIP-10: список — `api.booking.listBookingIds()`. Остальные файлы не меняй.
-По окончании прогони тесты и напиши, сколько passed/failed.
+Вызовы только через `api` и клиенты платформы (`PlatformApiClient` / `PlatformAuthApi`), без `given()` и без `RestAssured` в теле методов `@Test`.
+Маркеры `@Tag("DIP-10")` и `@Tag("DIP-12")`, `@DisplayName` по формуле из `src/test/java/tests/AGENTS.md` (если файл есть в копии).
+При необходимости добавь минимальные методы в существующие API-клиенты. Остальные файлы не меняй.
+По окончании прогони свои тесты и напиши, сколько passed/failed.
 
 ---
 
-DIP-10 — список GET /booking после создания. DIP-12 — короткий пароль админки платформы: по требованию ожидается 4xx; если стенд принимает пароль, тест должен остаться красным.
+DIP-10 — список GET /booking после создания бронирования. DIP-12 — логин админки платформы с паролем короче 8 символов: по `specs/requirements.md` ожидается 4xx; если стенд принимает пароль, тест остаётся красным.

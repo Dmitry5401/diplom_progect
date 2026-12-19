@@ -1,0 +1,9 @@
+{
+  "condition": "A-full",
+  "repeat": 1,
+  "captured_from": "/tmp/ablation-A-full-1-v2mj4_gk",
+  "files": [
+    "src/test/java/api/BookingApiClient.java",
+    "src/test/java/tests/api/BenchAblationTests.java"
+  ]
+}

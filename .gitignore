@@ -15,3 +15,8 @@ build/
 
 ### Python ###
 bench/__pycache__/
+
+### Ablation (локальные копии, не коммитить) ###
+bench/results/workdirs/
+bench/results/ablation-workdirs.json
+bench/results/ablation-workdirs.local.json

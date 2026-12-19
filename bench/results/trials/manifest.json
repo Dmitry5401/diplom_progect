@@ -1,0 +1,47 @@
+[
+  {
+    "condition": "A-full",
+    "repeat": 1,
+    "artifact_dir": "bench/results/trials/A-full-r1"
+  },
+  {
+    "condition": "A-full",
+    "repeat": 2,
+    "artifact_dir": "bench/results/trials/A-full-r2"
+  },
+  {
+    "condition": "A-full",
+    "repeat": 3,
+    "artifact_dir": "bench/results/trials/A-full-r3"
+  },
+  {
+    "condition": "B-domain",
+    "repeat": 1,
+    "artifact_dir": "bench/results/trials/B-domain-r1"
+  },
+  {
+    "condition": "B-domain",
+    "repeat": 2,
+    "artifact_dir": "bench/results/trials/B-domain-r2"
+  },
+  {
+    "condition": "B-domain",
+    "repeat": 3,
+    "artifact_dir": "bench/results/trials/B-domain-r3"
+  },
+  {
+    "condition": "C-minimal",
+    "repeat": 1,
+    "artifact_dir": "bench/results/trials/C-minimal-r1"
+  },
+  {
+    "condition": "C-minimal",
+    "repeat": 2,
+    "artifact_dir": "bench/results/trials/C-minimal-r2"
+  },
+  {
+    "condition": "C-minimal",
+    "repeat": 3,
+    "artifact_dir": "bench/results/trials/C-minimal-r3"
+  }
+]

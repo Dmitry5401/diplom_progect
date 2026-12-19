@@ -1,0 +1,10 @@
+{
+  "condition": "B-domain",
+  "repeat": 3,
+  "captured_from": "/tmp/ablation-B-domain-3-tll15kfg",
+  "files": [
+    "src/test/java/api/BookingApiClient.java",
+    "src/test/java/api/platform/PlatformAuthApi.java",
+    "src/test/java/tests/api/BenchAblationTests.java"
+  ]
+}

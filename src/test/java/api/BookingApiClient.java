@@ -55,7 +55,7 @@ public class BookingApiClient {
             .then()
             .statusCode(200)
             .extract()
-            .path("bookings.bookingid");
+            .path("bookingid");
     }
 
     @Step("Получение бронирования по id")

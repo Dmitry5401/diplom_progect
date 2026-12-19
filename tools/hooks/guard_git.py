@@ -5,7 +5,7 @@ import re
 import sys
 
 GIT_WRITE = re.compile(
-    r"(?:^|[;&|(`\s])git(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+(commit|push)(?![\w-])"
+    r"(?:^|[;&|(`\s])(?:[^\s;&|(`]+/)?git(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+(commit|push)(?![\w-])"
 )
 
 
