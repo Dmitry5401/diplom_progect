@@ -96,7 +96,7 @@ def method_for_rule(files: list[str], rule: str) -> str | None:
     return None
 
 
-def run_one_method(method: str, admin_password: str) -> list[dict]:
+def run_one_method(method: str, admin_password: str, rule: str = "") -> list[dict]:
     results_dir = PROJECT / "build" / "test-results" / "test"
     if results_dir.exists():
         shutil.rmtree(results_dir)
@@ -124,13 +124,13 @@ def run_one_method(method: str, admin_password: str) -> list[dict]:
             for tag in ("error", "failure", "skipped"):
                 if case.find(tag) is not None:
                     outcome = {"error": "error", "failure": "failed", "skipped": "skipped"}[tag]
-            cases.append({"name": case.get("name", ""), "outcome": outcome})
+            cases.append({"name": case.get("name", ""), "outcome": outcome, "rule": rule})
         if root.get("errors") != "0" or root.get("failures") != "0":
             for case in root.iter("testcase"):
                 if case.get("name") == "initializationError" or case.find("error") is not None:
                     if not cases:
                         cases.append({"name": "initializationError", "outcome": "error"})
-    return cases or [{"name": method, "outcome": "error"}]
+    return cases or [{"name": method, "outcome": "error", "rule": rule}]
 
 
 def lint(files: list[str]) -> int:
@@ -184,17 +184,24 @@ def main() -> int:
     dip12_method = method_for_rule(files, "DIP-12")
     cases: list[dict] = []
     if files and dip10_method:
-        cases.extend(run_one_method(dip10_method, args.booker_password))
+        cases.extend(run_one_method(dip10_method, args.booker_password, "DIP-10"))
     elif files:
-        cases.append({"name": "", "outcome": "error"})
+        cases.append({"name": "", "outcome": "error", "rule": ""})
     if files and dip12_method:
-        cases.extend(run_one_method(dip12_method, args.platform_password))
+        cases.extend(run_one_method(dip12_method, args.platform_password, "DIP-12"))
     elif files:
-        cases.append({"name": "", "outcome": "error"})
+        cases.append({"name": "", "outcome": "error", "rule": ""})
 
     errors = sum(c["outcome"] == "error" for c in cases)
     init_err = "initializationError" in {c["name"] for c in cases}
-    by_rule = {rule: [c for c in cases if rule in markers.get(c["name"], [])] for rule in args.req}
+
+    def cases_for_rule(rule: str) -> list[dict]:
+        tagged = [c for c in cases if c.get("rule") == rule]
+        if tagged:
+            return tagged
+        return [c for c in cases if rule in markers.get(c["name"], [])]
+
+    by_rule = {rule: cases_for_rule(rule) for rule in args.req}
     clean_rules = [r for r in args.req if r != args.bug_req]
     covered = [r for r in args.req if r in static_tags]
 

@@ -10,7 +10,7 @@ run_ok() {
 }
 
 if command -v cursor-agent >/dev/null 2>&1; then
-  if run_ok cursor-agent -p "$PROMPT" --workspace "$WORKDIR"; then
+  if run_ok cursor-agent -p "$PROMPT" --workspace "$WORKDIR" --force --trust; then
     cat "$STDERR" >&2
     exit 0
   fi
@@ -18,7 +18,7 @@ if command -v cursor-agent >/dev/null 2>&1; then
 fi
 
 if command -v agent >/dev/null 2>&1; then
-  if run_ok agent -p "$PROMPT"; then
+  if run_ok agent -p "$PROMPT" --workspace "$WORKDIR" --force --trust; then
     cat "$STDERR" >&2
     exit 0
   fi

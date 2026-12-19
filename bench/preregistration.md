@@ -45,5 +45,8 @@
 
 ## 7. Результат (после прогонов)
 
-Файл CSV: *заполняет Дмитрий после `bench/run_ablation.py` или ручных прогонов*  
-Вывод `bench/report.py`: *—*
+Файл CSV: `bench/results/ablation-20261219-171556.csv` (пересчёт: `bench/score_manifest.py` по `bench/results/trials/`).
+
+Вывод `bench/report.py`: медианы score **8 / 8 / 8** (A-full, B-domain, C-minimal); collected **2**; defect_caught **0** (DIP-12 везде зелёный — стенд отдаёт 4xx на короткий пароль; красным был Booker DIP-10 в 2 прогонах).
+
+**Вердикт по §6:** разница медиан **&lt; 2** → больший набор текста **не доказал пользу**; достаточно **C-minimal**, лишнее убрать или перевести в проверки.
