@@ -33,6 +33,7 @@ public final class Proc {
             pb.environment().putAll(extraEnv);
         }
         Process p = pb.start();
+        p.getOutputStream().close();
         StreamGobbler out = new StreamGobbler(p.getInputStream());
         StreamGobbler err = new StreamGobbler(p.getErrorStream());
         out.start();

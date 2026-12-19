@@ -159,7 +159,7 @@ public final class RunAblation {
         }
         Path runner = work.resolve("tools/run.sh");
         if (!Files.exists(runner)) {
-            runner = AblationCopy.ROOT.resolve("tools/run.sh");
+            runner = diplom.tools.RepoRoot.fromClass(RunAblation.class).resolve("tools/run.sh");
         }
         List<String> scoreArgs = new ArrayList<>();
         scoreArgs.add("sh");

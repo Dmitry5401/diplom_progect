@@ -5,22 +5,39 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/build/tools"
 STAMP="$OUT/.stamp"
 SRC_LIST="$OUT/sources.list"
+LOCK="$OUT/.lock"
 
-need_build=0
-if [ ! -f "$STAMP" ]; then
-  need_build=1
-else
-  newer="$(find "$ROOT/tools/java" -name '*.java' -newer "$STAMP" | head -n 1 || true)"
-  if [ -n "$newer" ]; then
-    need_build=1
+quote_javac_arg() {
+  # javac @argfile splits on whitespace unless the path is quoted.
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/^/"/; s/$/"/'
+}
+
+needs_build() {
+  if [ ! -f "$STAMP" ]; then
+    return 0
   fi
+  newer="$(find "$ROOT/tools/java" -name '*.java' -newer "$STAMP" | head -n 1 || true)"
+  [ -n "$newer" ]
+}
+
+mkdir -p "$OUT"
+# Serialize overlapping hooks/commands that share build/tools.
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$LOCK"
+  flock 9
 fi
 
-if [ "$need_build" -eq 1 ]; then
-  mkdir -p "$OUT"
-  find "$ROOT/tools/java" -name '*.java' | sort > "$SRC_LIST"
+if needs_build; then
+  find "$ROOT/tools/java" -name '*.java' | sort | while IFS= read -r src; do
+    quote_javac_arg "$src"
+    printf '\n'
+  done > "$SRC_LIST"
   javac -encoding UTF-8 -d "$OUT" @"$SRC_LIST"
   touch "$STAMP"
+fi
+
+if command -v flock >/dev/null 2>&1; then
+  flock -u 9
 fi
 
 if [ "$#" -lt 1 ]; then

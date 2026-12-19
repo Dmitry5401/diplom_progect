@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Блокирует git commit и git push без ALLOW_GIT_WRITE=1 (окружение хука или префикс команды). */
+/** Блокирует git commit и git push без ALLOW_GIT_WRITE=1 в окружении хука. */
 public final class GuardGit {
     private static final Pattern GIT_WRITE = Pattern.compile(
             "(?:^|[;&|(`\\s])(?:[^\\s;&|(`]+/)?git(?:\\s+-[Cc]\\s+\\S+|\\s+--?[\\w-]+(?:=\\S+)?)*\\s+(commit|push)(?![\\w-])"
@@ -19,9 +19,7 @@ public final class GuardGit {
     static int run() {
         String command = commandFromStdin();
         Matcher match = GIT_WRITE.matcher(command);
-        boolean allowed = "1".equals(System.getenv("ALLOW_GIT_WRITE"))
-                || command.contains("ALLOW_GIT_WRITE=1");
-        if (!match.find() || allowed) {
+        if (!match.find() || "1".equals(System.getenv("ALLOW_GIT_WRITE"))) {
             return 0;
         }
         System.err.println(

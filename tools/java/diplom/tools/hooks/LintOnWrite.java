@@ -41,12 +41,12 @@ public final class LintOnWrite {
         if (file == null || !file.getFileName().toString().endsWith(".java") || !Files.exists(file)) {
             return 0;
         }
-        Path rel;
-        try {
-            rel = ROOT.relativize(file);
-        } catch (IllegalArgumentException e) {
+        Path root = ROOT.toAbsolutePath().normalize();
+        Path abs = file.toAbsolutePath().normalize();
+        if (!abs.startsWith(root)) {
             return 0;
         }
+        Path rel = root.relativize(abs);
         boolean inTests = false;
         boolean bad = false;
         for (Path part : rel) {

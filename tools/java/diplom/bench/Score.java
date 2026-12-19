@@ -358,7 +358,7 @@ public final class Score {
     static int lint(Path project, List<String> files) throws Exception {
         Path runner = project.resolve("tools/run.sh");
         if (!Files.exists(runner)) {
-            runner = HERE.resolve("tools/run.sh");
+            runner = RepoRoot.fromClass(Score.class).resolve("tools/run.sh");
         }
         List<String> rel = new ArrayList<>();
         for (String f : files) {
