@@ -4,7 +4,6 @@ import io.qameta.allure.Step;
 import models.platform.LoginRequestModel;
 
 import static io.restassured.RestAssured.given;
-import static specs.platform.PlatformSpec.loginResponseSpec;
 import static specs.platform.PlatformSpec.platformRequestSpec;
 
 public class PlatformAuthApi {
@@ -16,8 +15,8 @@ public class PlatformAuthApi {
             .when()
             .post("/auth/login")
             .then()
-            .spec(loginResponseSpec)
+            .statusCode(200)
             .extract()
-            .path("token");
+            .cookie("token");
     }
 }

@@ -25,8 +25,8 @@ public class PlatformSpec {
 
     public static ResponseSpecification loginResponseSpec = new ResponseSpecBuilder()
         .log(ALL)
-        .expectStatusCode(200)
-        .expectBody("token", notNullValue())
+        .expectStatusCode(201)
+        .expectBody("roomid", notNullValue())
         .build();
 
     public static ResponseSpecification roomCreatedResponseSpec = new ResponseSpecBuilder()
