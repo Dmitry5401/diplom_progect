@@ -4,6 +4,7 @@ import diplom.tools.Json;
 import diplom.tools.Proc;
 import diplom.tools.RepoRoot;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -41,8 +42,8 @@ public final class LintOnWrite {
         if (file == null || !file.getFileName().toString().endsWith(".java") || !Files.exists(file)) {
             return 0;
         }
-        Path root = ROOT.toAbsolutePath().normalize();
-        Path abs = file.toAbsolutePath().normalize();
+        Path root = canonical(ROOT);
+        Path abs = canonical(file);
         if (!abs.startsWith(root)) {
             return 0;
         }
@@ -68,7 +69,7 @@ public final class LintOnWrite {
             return 0;
         }
         Path runner = ROOT.resolve("tools/run.sh");
-        Proc result = Proc.run(ROOT, List.of("sh", runner.toString(), "lint", file.toString()));
+        Proc result = Proc.run(ROOT, List.of("sh", runner.toString(), "lint", abs.toString()));
         if (result.code == 0) {
             return 0;
         }
@@ -106,7 +107,15 @@ public final class LintOnWrite {
             return null;
         }
         Path file = Path.of(path);
-        return file.isAbsolute() ? file.toAbsolutePath().normalize() : ROOT.resolve(file).toAbsolutePath().normalize();
+        return file.isAbsolute() ? file : ROOT.resolve(file);
+    }
+
+    private static Path canonical(Path path) {
+        try {
+            return path.toRealPath();
+        } catch (IOException e) {
+            return path.toAbsolutePath().normalize();
+        }
     }
 
     private static String firstNonEmpty(String... values) {
