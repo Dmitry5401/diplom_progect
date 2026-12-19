@@ -25,13 +25,13 @@
 Агент: **Cursor / Grok Build** (интерактивно или Cloud Agent), модель — по выбору Дмитрия.  
 Повторов на условие: **3** (см. `bench/ablation.toml`).
 
-## 5. Метрики (`bench/score.py`)
+## 5. Метрики (`sh tools/run.sh score`)
 
 | Метрика | Баллы |
 |---|---|
 | Gradle собрал тесты | 2 |
 | Тесты на DIP-10 зелёные | 2 |
-| 0 нарушений `tools/lint_tests.py` | 2 |
+| 0 нарушений линтера `sh tools/run.sh lint` | 2 |
 | Оба правила с `@Tag` | 2 |
 | Дефект DIP-12 пойман (упал assert на коротком пароле) | 2 |
 
@@ -39,16 +39,16 @@
 
 Сравниваю соседние условия A против B, B против C.
 
-> Оставляю больший набор текста, только если **медиана** балла выше медианы меньшего набора хотя бы на **2** балла. Иначе больший текст не доказал пользу: убираю лишнее или перевожу в проверки (`tools/lint_tests.py`, `make trace`).
+> Оставляю больший набор текста, только если **медиана** балла выше медианы меньшего набора хотя бы на **2** балла. Иначе больший текст не доказал пользу: убираю лишнее или перевожу в проверки (`sh tools/run.sh lint`, `make trace`).
 
 Порог `min_delta = 2` в `bench/ablation.toml`.
 
 ## 7. Результат (после прогонов)
 
-Файл CSV: `bench/results/ablation-20261219-171933.csv` (пересчёт: `bench/score_manifest.py` по `bench/results/trials/`, пароли только в `BENCH_*_PASSWORD`).
+Файл CSV: `bench/results/ablation-20261219-171933.csv` (пересчёт: `sh tools/run.sh score-manifest` по `bench/results/trials/`, пароли только в `BENCH_*_PASSWORD`).
 
 Фактический автор trial-тестов: **9× Cloud Agent subagent** (composer-2.5), не интерактивный Cursor/Grok Build (§4 — план; CLI в CI-VM недоступен).
 
-Вывод `bench/report.py`: медианы score **8 / 8 / 8**; collected **2**; defect_caught **0** (DIP-12 зелёный при 4xx стенда; красным DIP-10 в 2 прогонах; B-domain #3 — compile error, score 4 за линтер+@Tag без Gradle).
+Вывод `sh tools/run.sh report`: медианы score **8 / 8 / 8**; collected **2**; defect_caught **0** (DIP-12 зелёный при 4xx стенда; красным DIP-10 в 2 прогонах; B-domain #3 — compile error, score 4 за линтер+@Tag без Gradle).
 
 **Вердикт по §6:** разница медиан **&lt; 2** → больший набор текста **не доказал пользу**; достаточно **C-minimal**, лишнее убрать или перевести в проверки.

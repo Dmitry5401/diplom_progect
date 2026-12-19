@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Примеры нарушений для самопроверки линтера. В обычный прогон Gradle не входят.
  */
-@DisplayName("Плохие примеры для tools/lint_tests.py")
+@DisplayName("Плохие примеры для линтера тестов")
 class BadLintExamplesTest {
 
     // expect: J010

@@ -37,8 +37,8 @@ Workflow `.github/workflows/tests.yml` (ветка PR):
 
 ### Оценка
 
-- Пароли **только в окружении** при `bench/score_manifest.py`: `BENCH_BOOKER_PASSWORD` (Booker, DIP-10 / cleanup) и `BENCH_PLATFORM_PASSWORD` (платформа, DIP-12) — отдельные Gradle-прогоны через `-DadminPassword`, значения в репозиторий не коммитятся.
-- Артефакты: `bench/results/trials/`, пересчёт `bench/score_manifest.py`.
+- Пароли **только в окружении** при `sh tools/run.sh score-manifest`: `BENCH_BOOKER_PASSWORD` (Booker, DIP-10 / cleanup) и `BENCH_PLATFORM_PASSWORD` (платформа, DIP-12) — отдельные Gradle-прогоны через `-DadminPassword`, значения в репозиторий не коммитятся.
+- Артефакты: `bench/results/trials/`, пересчёт `sh tools/run.sh score-manifest`.
 - **defect_caught** (+2): только если тест `@Tag("DIP-12")` **упал**; зелёный DIP-12 при 4xx от стенда → `defect_caught=False`.
 - Балл по §5 preregistration: пять независимых критериев по 2 балла (Gradle, DIP-10 зелёный, линтер, `@Tag`, defect_caught).
 

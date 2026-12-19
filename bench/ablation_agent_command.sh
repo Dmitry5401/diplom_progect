@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Команда агента для bench/run_ablation.py: перебор CLI по очереди, без exec на первом же бинарнике.
+# Команда агента для sh tools/run.sh ablation: перебор CLI по очереди, без exec на первом же бинарнике.
 set -eu
 PROMPT="${1:?prompt required}"
 WORKDIR="${PWD}"
