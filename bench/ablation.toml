@@ -1,0 +1,19 @@
+# Абляция для diplom_progect. Агент запускается вручную в Cursor/Grok Build, если нет CLI.
+
+[agent]
+name = "cli-probe"
+command = ["sh", "bench/ablation_agent_command.sh", "{prompt}"]
+model = ""
+timeout_s = 3600
+stats = "none"
+
+[run]
+task = "bench/task.md"
+conditions = ["A-full", "B-domain", "C-minimal"]
+repeats = 3
+test_files = ["src/test/java/tests/api/BenchAblationTests.java"]
+req = ["DIP-10", "DIP-12"]
+
+[decision]
+metric = "score"
+min_delta = 2

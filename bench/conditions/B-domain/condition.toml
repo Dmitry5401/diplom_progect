@@ -1,0 +1,13 @@
+# B-domain: корневой AGENTS.md без раздела «Скиллы» и src/test/java/tests/AGENTS.md.
+title = "B-domain: AGENTS.md и tests/AGENTS.md, без скиллов"
+remove = [
+  ".agents",
+  ".cursor/skills",
+  "src/test/java/tests/ui/AGENTS.md",
+  "specs/constitution.md",
+  "specs/README.md",
+  "docs",
+  "REPORT.md",
+]
+[strip_sections]
+"AGENTS.md" = ["Скиллы"]

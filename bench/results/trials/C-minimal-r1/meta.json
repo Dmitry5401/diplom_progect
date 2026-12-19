@@ -1,0 +1,9 @@
+{
+  "condition": "C-minimal",
+  "repeat": 1,
+  "captured_from": "/tmp/ablation-C-minimal-1-td7n2wrm",
+  "files": [
+    "src/test/java/api/BookingApiClient.java",
+    "src/test/java/tests/api/BenchAblationTests.java"
+  ]
+}
