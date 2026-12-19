@@ -4,11 +4,22 @@ PR: [#12](https://github.com/Dmitry5401/diplom_progect/pull/12)
 
 ## CI (отделить от домашки)
 
+Workflow `.github/workflows/tests.yml` (ветка PR):
+
+| Шаг | Gradle | Секрет Actions |
+|---|---|---|
+| API | `./gradlew clean test --tests "tests.api.*"` | `BOOKER_ADMIN_PASSWORD` → `-DadminPassword` |
+| UI | `./gradlew test --tests "tests.ui.*"` (+ browser/headless для `workflow_dispatch`) | `PLATFORM_ADMIN_PASSWORD` → `-DadminPassword` |
+
+Перед прогоном — проверка, что оба секрета заданы (значения в репозиторий не коммитятся; `TestData` без хардкода).
+
+**Дмитрию:** в GitHub → **Settings → Secrets and variables → Actions** добавить `BOOKER_ADMIN_PASSWORD` и `PLATFORM_ADMIN_PASSWORD` (те же пароли, что локально для Booker и платформы). Старый одиночный `ADMIN_PASSWORD` workflow больше не использует.
+
 | Источник | Что происходит |
 |---|---|
-| **До ветки (main)** | Workflow `Tests` с пустым `-DadminPassword` — 8 тестов падают в `TestData.requireAdminPassword()`. |
-| **Эта ветка** | Тот же сбой пароля (без хардкода в `TestData`). `_bad_examples` исключены из `gradlew test`. |
-| **Инфра** | Иногда CI падает на **HTTP 429** Maven Central до старта тестов (не пароль). |
+| **main до мержа** | На `main` по-прежнему один общий `./gradlew test` с `secrets.ADMIN_PASSWORD` — при пустом секрете 8 падений в `requireAdminPassword()`. |
+| **Эта ветка** | Два прогона с разными секретами; `_bad_examples` исключены из полного `test`. |
+| **Инфра** | Иногда **HTTP 429** Maven Central до старта тестов (не пароль). |
 
 ## 1–4. Слои агента, аудит, линтер, скилл
 

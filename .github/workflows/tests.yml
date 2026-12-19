@@ -35,14 +35,37 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Run tests
+      - name: Check Action secrets
+        run: |
+          missing=0
+          if [ -z "${{ secrets.BOOKER_ADMIN_PASSWORD }}" ]; then
+            echo "::error::Repository secret BOOKER_ADMIN_PASSWORD is not set (Restful Booker, tests.api.*)."
+            missing=1
+          fi
+          if [ -z "${{ secrets.PLATFORM_ADMIN_PASSWORD }}" ]; then
+            echo "::error::Repository secret PLATFORM_ADMIN_PASSWORD is not set (automationintesting.online, tests.ui.*)."
+            missing=1
+          fi
+          if [ "$missing" -ne 0 ]; then
+            echo "Add secrets under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Run API tests (Restful Booker)
+        env:
+          ADMIN_PASSWORD: ${{ secrets.BOOKER_ADMIN_PASSWORD }}
+        run: ./gradlew clean test --tests "tests.api.*" -DadminPassword="$ADMIN_PASSWORD"
+
+      - name: Run UI tests (automationintesting.online)
+        env:
+          ADMIN_PASSWORD: ${{ secrets.PLATFORM_ADMIN_PASSWORD }}
         run: >
-          ./gradlew clean test
+          ./gradlew test --tests "tests.ui.*"
+          -DadminPassword="$ADMIN_PASSWORD"
           -Dbrowser=${{ github.event.inputs.browser || 'chrome' }}
           -DbrowserVersion=${{ github.event.inputs.browserVersion || '' }}
           -DbrowserSize=${{ github.event.inputs.browserSize || '1920x1080' }}
           -Dheadless=${{ github.event.inputs.headless || 'true' }}
-          -DadminPassword=${{ secrets.ADMIN_PASSWORD }}
 
       - name: Upload Allure results
         if: always()
