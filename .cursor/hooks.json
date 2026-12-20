@@ -1,11 +1,6 @@
 {
   "version": 1,
   "hooks": {
-    "beforeShellExecution": [
-      {
-        "command": "sh tools/run.sh guard-git"
-      }
-    ],
     "afterFileEdit": [
       {
         "command": "sh tools/run.sh lint-on-write"
