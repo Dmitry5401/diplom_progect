@@ -37,7 +37,7 @@ trace:
 audit:
 	$(RUN) audit --md
 
-check: lint skills skill-triggers trace
+check: lint skills skill-triggers trace audit
 	@echo "check: ok (без живых Gradle-тестов)"
 
 skill-triggers:

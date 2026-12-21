@@ -20,7 +20,7 @@
 | Нет `Thread.sleep` | проверяется | J001 |
 | Ожидание из `specs/requirements.md`, не подгонять под стенд | суждение | R1 |
 | Page Object / API для UI данных | суждение (+ UI AGENTS) | R4, `tests/ui/AGENTS.md` |
-| Не делать git commit/push | проверяется | хук `guard-git`, `.cursor/hooks.json` |
+| Не делать git commit/push | суждение | AGENTS.md |
 | Скилл с триггерами и «НЕ используй для» | проверяется | `make skills`, `make skill-triggers` |
 
 Инвентаризация размеров: `make audit`.
