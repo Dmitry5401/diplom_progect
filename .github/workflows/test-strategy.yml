@@ -1,0 +1,24 @@
+name: Test strategy
+
+on:
+  push:
+    branches: [ main, main_ai ]
+  pull_request:
+    branches: [ main, main_ai ]
+  workflow_dispatch:
+
+jobs:
+  lint-clients:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: API tests call the stand through clients (J010)
+        run: make lint-clients
